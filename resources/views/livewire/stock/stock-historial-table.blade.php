@@ -40,7 +40,34 @@
                         </div>
                     </div>
 
-                    <div class="table-responsive">
+                    <div class="table-responsive" x-data="{
+                        confirmarEliminacion(id, nombre) {
+                            if (typeof Swal === 'undefined') {
+                                if (window.confirm('¿Estás seguro de eliminarlo?')) {
+                                    $wire.delete(id);
+                                }
+                                return;
+                            }
+
+                            Swal.fire({
+                                title: '¿Estás seguro de eliminarlo?',
+                                text: nombre
+                                    ? 'Se eliminará del historial el registro de: ' + nombre
+                                    : 'Se eliminará este registro del historial de forma permanente.',
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonColor: '#d33',
+                                cancelButtonColor: '#6c757d',
+                                confirmButtonText: 'Eliminar',
+                                cancelButtonText: 'Cancelar',
+                                reverseButtons: true
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    $wire.delete(id);
+                                }
+                            });
+                        }
+                    }">
                         <table class="table table-hover">
                             <thead>
                                 <tr>
@@ -53,7 +80,7 @@
                             </thead>
                             <tbody>
                                 @forelse ($historial as $item)
-                                    <tr>
+                                    <tr wire:key="historial-{{ $item->id }}">
                                         <td class="py-1">{{ $item->id }}</td>
                                         <td>{{ $item->artificio?->name ?? 'N/A' }}</td>
                                         <td>
@@ -61,12 +88,33 @@
                                         </td>
                                         <td>{{ $item->created_at ? $item->created_at->format('d/m/Y H:i') : '—' }}</td>
                                         <td class="text-center">
-                                            <a href="{{ route('exportHistorialStockItem', ['id' => $item->id]) }}"
-                                                target="_blank"
-                                                class="btn btn-sm bg-white btn-icon-text border text-dark"
-                                                title="Imprimir solo este registro de entrega">
-                                                <i class="mdi mdi-printer btn-icon-prepend"></i> Imprimir registro
-                                            </a>
+                                            <div class="d-inline-flex align-items-center justify-content-center" style="gap: 8px;">
+                                                <a href="{{ route('exportHistorialStockItem', ['id' => $item->id]) }}"
+                                                    target="_blank"
+                                                    class="btn btn-sm bg-white btn-icon-text border text-dark"
+                                                    title="Imprimir solo este registro de entrega">
+                                                    <i class="mdi mdi-printer btn-icon-prepend"></i> Imprimir registro
+                                                </a>
+
+                                                @can('Stock.destroy')
+                                                    <span class="dropdown dropleft d-inline-block">
+                                                        <span id="dropdownHistorialMenu{{ $item->id }}" data-toggle="dropdown"
+                                                            role="button" aria-haspopup="true" aria-expanded="false"
+                                                            class="px-1" title="Más opciones">
+                                                            <span><i class="mdi mdi-dots-vertical"
+                                                                    style="cursor: pointer"></i></span>
+                                                        </span>
+                                                        <span class="dropdown-menu"
+                                                            aria-labelledby="dropdownHistorialMenu{{ $item->id }}">
+                                                            <a class="dropdown-item"
+                                                                data-id="{{ $item->id }}"
+                                                                data-name="{{ $item->artificio?->name ?? '' }}"
+                                                                x-on:click="confirmarEliminacion(Number($el.dataset.id), $el.dataset.name)"
+                                                                style="cursor: pointer">Eliminar</a>
+                                                        </span>
+                                                    </span>
+                                                @endcan
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty

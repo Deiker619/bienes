@@ -31,6 +31,24 @@ class StockHistorialTable extends Component
         $this->resetPage();
     }
 
+    public function delete($id)
+    {
+        if (!auth()->user()?->can('Stock.destroy')) {
+            $this->dispatch('error', 'No tienes permiso para eliminar registros del historial');
+            return;
+        }
+
+        $registro = StockHistorial::find($id);
+
+        if (!$registro) {
+            $this->dispatch('error', 'El registro no existe o ya fue eliminado');
+            return;
+        }
+
+        $registro->delete();
+        $this->dispatch('artificioAdded', 'Registro eliminado del historial');
+    }
+
     public function render()
     {
         $query = StockHistorial::with('artificio:id,name');
@@ -47,7 +65,12 @@ class StockHistorialTable extends Component
         }
 
         $totalAgregado = $query->clone()->sum('cantidad');
-        $historial = $query->latest()->paginate(10);
+        $historial = $query->clone()->latest()->paginate(10);
+
+        if ($historial->isEmpty() && $historial->currentPage() > 1) {
+            $this->setPage($historial->lastPage());
+            $historial = $query->clone()->latest()->paginate(10);
+        }
 
         return view('livewire.stock.stock-historial-table', compact('historial', 'totalAgregado'));
     }

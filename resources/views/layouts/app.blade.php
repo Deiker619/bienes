@@ -128,7 +128,7 @@
                                     @csrf
 
                                     <a href="{{ route('logout') }}" @click.prevent="$root.submit()">
-                                        <li>Sign Out</li>
+                                        <li>Salir</li>
                                     </a>
                                 </form>
                             </ul>
