@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DevolucionPDF\DevolucionPDF;
 use App\Http\Controllers\RetiroPDF\RetiroPDF as RetiroPDF;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,12 @@ Route::middleware([
     Route::get('/dashboard/ver-retiros', function () {
         return view('livewire.retiro.retiros-table-show');
     })->name('retiro_ver');
+
+    Route::get('/dashboard/devoluciones', function () {
+        return view('livewire.devoluciones.devoluciones-show');
+    })->name('devoluciones');
+
+    Route::get('/dashboard/devoluciones/pdf/{tipo}/{periodo}', [DevolucionPDF::class, 'export'])->name('devoluciones_pdf');
 
     Route::get('/dashboard/Artificios', function () {
         return view('livewire.artificios.artificios-layout');

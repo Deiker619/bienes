@@ -99,6 +99,13 @@
                         <span class="menu-title">Retirar de stock</span>
                     </a>
                 </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('devoluciones') }}">
+                        <i class="mdi mdi-backup-restore menu-icon"></i>
+                        <span class="menu-title">Devoluciones</span>
+                    </a>
+                </li>
                 @can('dashboard.usuario')
                     <li class="nav-item">
                         <a class="nav-link" href="{{ route('usuario') }}">
